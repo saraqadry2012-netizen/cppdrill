@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C++ Drill</title>
+<style>
+:root{--bg:#10141a;--card:#1a212b;--tx:#e8edf3;--mu:#8a97a8;--ok:#2ecc71;--bad:#ff5a5f;--warn:#f5b942;--ac:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 12px 24px}
+h1{font-size:20px;margin:14px 0 4px}.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+pre,textarea{font:14px ui-monospace,Menlo,monospace}
+pre{background:#0b0f14;border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap;overflow-x:auto}
+textarea{width:100%;height:300px;background:#0b0f14;color:var(--tx);border:1px solid #2c3746;border-radius:8px;padding:8px;tab-size:4;white-space:pre}
+button{background:var(--ac);color:#04121f;border:0;border-radius:8px;padding:10px 14px;font-weight:700;font-size:15px;margin:3px 2px}
+button.g{background:#2c3746;color:var(--tx)}.sym button{padding:8px 11px;font-family:monospace}
+.v{border-left:5px solid var(--mu)}.v.ok{border-color:var(--ok)}.v.bad{border-color:var(--bad)}.v.warn{border-color:var(--warn)}
+.ok b{color:var(--ok)}.bad b{color:var(--bad)}.warn b{color:var(--warn)}li{margin:4px 0}
+</style></head><body>
+<h1>C++ Drill</h1><div class="sub" id="stat"></div>
+<div class="card"><b id="ttl"></b><div id="q" style="margin-top:6px"></div><div class="sub">Expected output:</div><pre id="exp"></pre></div>
+<textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Write the full program here..."></textarea>
+<div class="sym" id="sym"></div>
+<div><button id="chk">Check code</button><button class="g" id="nxt">Next random</button><button class="g" id="sol">Show solution</button></div>
+<div id="out"></div>
+<script>
+const API='https://wandbox.org/api/compile.json';
+const T=[
+{t:'1. Pointer: show address',q:'Create int x = 10 and a pointer to it. Print: The address of 10 is <address>.',exp:'The address of 10 is 0x7ffe...',re:/^The address of 10 is 0x[0-9a-f]+$/i,
+must:[[/int\s*\*\s*\w+\s*=\s*&\s*x/,'Declare the pointer and store the address: int* ptr = &x;']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+int main() {
+    int x = 10;
+    int* ptr = &x;
+    cout << "The address of " << x << " is " << ptr;
+}`},
+{t:'2. Pointer: change value',q:'Make int ival = 42 and a pointer p to it. Print *p, then set *p = 100 and print ival (each on its own line).',exp:'42\n100',
+must:[[/int\s*\*\s*\w+\s*=\s*&\s*ival/,'Pointer must hold the address of ival: int* p = &ival;'],[/\*\s*\w+\s*=\s*100/,'Change the value THROUGH the pointer: *p = 100;']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+int main() {
+    int ival = 42;
+    int* p = &ival;
+    cout << *p << endl;
+    *p = 100;
+    cout << ival << endl;
+}`},
+{t:'3. Swap using pointers',q:'Write void swap(int* x, int* y). In main a=2, b=3, swap them, print: a: 3 and b: 2',exp:'a: 3 and b: 2',
+must:[[/void\s+\w+\s*\(\s*int\s*\*\s*\w+\s*,\s*int\s*\*\s*\w+\s*\)/,'The function must take two int* parameters.'],[/\(\s*&\s*a\s*,\s*&\s*b\s*\)/,'Call it with addresses: swap(&a, &b);']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+void swap(int* x, int* y) {
+    int tmp = *x;
+    *x = *y;
+    *y = tmp;
+}
+
+int main() {
+    int a = 2, b = 3;
+    swap(&a, &b);
+    cout << "a: " << a << " and b: " << b;
+}`},
+{t:'4. Vector',q:'Make vector<string> with Ali, Sara, Omar. Print them, then push_back "Mona" and print "After adding Mona: " followed by all names.',exp:'Ali Sara Omar\nAfter adding Mona: Ali Sara Omar Mona',
+must:[[/#\s*include\s*<vector>/,'Missing #include <vector>.'],[/vector\s*<\s*string\s*>/,'Declare vector<string>.'],[/push_back/,'Use students.push_back("Mona");']],
+sol:String.raw`#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<string> students = {"Ali", "Sara", "Omar"};
+    for (string name : students) cout << name << " ";
+    students.push_back("Mona");
+    cout << "\nAfter adding Mona: ";
+    for (string name : students) cout << name << " ";
+}`},
+{t:'5. Linear search',q:'Write int linearSearch(int arr[], int size, int target). Array {5,2,9,1,5,6}, search 9. Print "Element found at index 2" (or "Element not found").',exp:'Element found at index 2',
+must:[[/int\s+\w+\s*\(\s*int\s+\w+\s*\[\s*\]/,'Function should take the array: int arr[].'],[/for\s*\(/,'Loop over the array with for.'],[/return\s*-\s*1/,'Return -1 when not found.']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+int linearSearch(int arr[], int size, int target) {
+    for (int i = 0; i < size; i++) {
+        if (arr[i] == target) return i;
+    }
+    return -1;
+}
+
+int main() {
+    int nums[] = {5, 2, 9, 1, 5, 6};
+    int result = linearSearch(nums, 6, 9);
+    if (result != -1) cout << "Element found at index " << result;
+    else cout << "Element not found";
+}`},
+{t:'6. Binary search',q:'Write binarySearch on sorted {1..10}, target 7. Print "Element found at index 6".',exp:'Element found at index 6',
+must:[[/while/,'Use a while (low <= high) loop.'],[/\/\s*2/,'Compute mid = low + (high - low) / 2;'],[/low\s*=\s*mid\s*\+\s*1/,'Move low = mid + 1 when target is bigger.'],[/high\s*=\s*mid\s*-\s*1/,'Move high = mid - 1 when target is smaller.']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+int binarySearch(int arr[], int size, int target) {
+    int low = 0, high = size - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+
+int main() {
+    int nums[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    int result = binarySearch(nums, 10, 7);
+    if (result != -1) cout << "Element found at index " << result;
+    else cout << "Element not found";
+}`},
+{t:'7. Bubble sort',q:'Write bubbleSort(int arr[], int n) and sort {5,1,4,2,8}. Print the sorted array.',exp:'1 2 4 5 8',
+must:[[/for[\s\S]*for[\s\S]*if/,'Needs two nested for loops with an if comparing neighbours.'],[/arr\s*\[\s*j\s*\+\s*1\s*\]/,'Compare/swap arr[j] with arr[j + 1].']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int main() {
+    int arr[] = {5, 1, 4, 2, 8};
+    int n = 5;
+    bubbleSort(arr, n);
+    for (int i = 0; i < n; i++) cout << arr[i] << " ";
+}`},
+{t:'8. Insertion sort',q:'Write insertionSort(int arr[], int n) and sort {85,12,59,45,72,51}. Print the sorted array.',exp:'12 45 51 59 72 85',
+must:[[/key/,'Store the current element in a variable (key).'],[/while\s*\(/,'Use a while loop to shift bigger elements right.']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+void insertionSort(int arr[], int n) {
+    for (int i = 1; i < n; i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+int main() {
+    int arr[] = {85, 12, 59, 45, 72, 51};
+    int n = 6;
+    insertionSort(arr, n);
+    for (int i = 0; i < n; i++) cout << arr[i] << " ";
+}`},
+{t:'9. Array-based stack',q:'Write class Stack (array of 1000, int top = -1) with push (overflow check) and pop (underflow returns -1). Push 10, 20, then print pop().',exp:'20',
+must:[[/class\s+\w+/,'Define a class.'],[/public\s*:/,'Put push/pop under public:'],[/top/,'Track the top index (top).'],[/\+\+\s*top|top\s*\+\+/,'push should increment top.']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+class Stack {
+    int arr[1000];
+    int top = -1;
+public:
+    bool push(int x) {
+        if (top >= 999) return false;
+        arr[++top] = x;
+        return true;
+    }
+    int pop() {
+        if (top < 0) return -1;
+        return arr[top--];
+    }
+};
+
+int main() {
+    Stack s;
+    s.push(10);
+    s.push(20);
+    cout << s.pop();
+}`},
+{t:'10. Circular queue',q:'Write class Queue (array of 1000, frontIdx, rearIdx, count) with isEmpty, isFull, enqueue, dequeue using % 1000. Enqueue 10, 20, print dequeue().',exp:'10',
+must:[[/class\s+\w+/,'Define a class.'],[/%\s*1000/,'Wrap around with % 1000.'],[/count\s*\+\+|\+\+\s*count/,'enqueue should do count++.'],[/count\s*--|--\s*count/,'dequeue should do count--.']],
+sol:String.raw`#include <iostream>
+using namespace std;
+
+class Queue {
+    int arr[1000];
+    int frontIdx = 0, rearIdx = -1, count = 0;
+public:
+    bool isEmpty() { return count == 0; }
+    bool isFull() { return count == 1000; }
+
+    void enqueue(int x) {
+        if (isFull()) return;
+        rearIdx = (rearIdx + 1) % 1000;
+        arr[rearIdx] = x;
+        count++;
+    }
+
+    int dequeue() {
+        if (isEmpty()) return -1;
+        int val = arr[frontIdx];
+        frontIdx = (frontIdx + 1) % 1000;
+        count--;
+        return val;
+    }
+};
+
+int main() {
+    Queue q;
+    q.enqueue(10);
+    q.enqueue(20);
+    cout << q.dequeue();
+}`},
+{t:'11. std::queue',q:'Use queue<int>: push 10, 20, 30. Print front, pop, print front (each on a line), then print the rest on one line.',exp:'10\n20\n20 30',
+must:[[/#\s*include\s*<queue>/,'Missing #include <queue>.'],[/queue\s*<\s*int\s*>/,'Declare queue<int> q;'],[/\.front\s*\(\s*\)/,'Use q.front().'],[/\.empty\s*\(\s*\)/,'Loop with while (!q.empty()).']],
+sol:String.raw`#include <iostream>
+#include <queue>
+using namespace std;
+
+int main() {
+    queue<int> q;
+    q.push(10);
+    q.push(20);
+    q.push(30);
+
+    cout << q.front() << endl;
+    q.pop();
+
+    cout << q.front() << endl;
+
+    while (!q.empty()) {
+        cout << q.front() << " ";
+        q.pop();
+    }
+}`}];
+const H=[[/expected '[;]'/,'Missing semicolon ; at the end of the previous statement.'],
+[/'(cout|cin|endl)' was not declared/,'Add #include <iostream> and using namespace std; (or write std::cout).'],
+[/'(vector|queue|string)' was not declared|'(vector|queue)' does not name a type/,'Missing #include for that container (<vector> / <queue>) or using namespace std;'],
+[/was not declared in this scope/,'Name used before it was declared, or a typo (C++ is case-sensitive).'],
+[/does not name a type/,'Unknown type: typo or missing #include.'],
+[/expected '\)'|expected '\('/,'Parentheses ( ) do not match.'],
+[/expected '\}'|expected declaration before '\}'/,'Curly braces { } do not match; check every opened { is closed.'],
+[/invalid conversion from 'int\*'|invalid conversion from 'int' to 'int\*'|cannot convert/,'Pointer/value mix-up: & gives an address, * reads the value at an address.'],
+[/invalid type argument of unary '\*'/,'You used * on something that is not a pointer.'],
+[/lvalue required|cannot take address/,'& needs a real variable (e.g. &a), not a value.'],
+[/no match for 'operator<</,'Check the << chain on cout: each piece needs << before it.'],
+[/too few arguments|too many arguments/,'Wrong number of arguments in a function call.'],
+[/expected primary-expression/,'Something is missing or extra in the expression (often a stray symbol or missing value).'],
+[/redeclaration|redefinition|conflicting declaration/,'Same name declared twice.'],
+[/undefined reference to .main/,'No main() function.'],
+[/control reaches end of non-void/,'A non-void function must return a value on every path.'],
+[/unused variable/,'You declared a variable but never used it.']];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let cur=0,P={};try{P=JSON.parse(localStorage.getItem('cppdrill')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('cppdrill',JSON.stringify(P))}catch(e){}};
+const norm=s=>s.replace(/\s+/g,' ').trim();
+function stat(){$('stat').textContent='Passed '+Object.keys(P).length+' / 11 at least once'}
+function load(i){cur=i;$('ttl').textContent=T[i].t;$('q').textContent=T[i].q;$('exp').textContent=T[i].exp;$('ed').value='';$('out').innerHTML='';stat()}
+function next(){const todo=T.map((_,i)=>i).filter(i=>!P[i]&&i!==cur),all=T.map((_,i)=>i).filter(i=>i!==cur),pool=todo.length?todo:all;load(pool[Math.floor(Math.random()*pool.length)])}
+function show(cls,title,html){$('out').innerHTML='<div class="card v '+cls+'"><b>'+title+'</b>'+html+'</div>'}
+async function check(){
+ const code=$('ed').value,t=T[cur];if(!code.trim())return;
+ show('','Compiling and running…','');
+ let j;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,compiler:'gcc-head','compiler-option-raw':'-std=c++17\n-Wall'})});j=await r.json()}catch(e){return show('warn','No connection','<p>The real compiler needs internet. Connect and try again.</p>')}
+ const ce=j.compiler_error||j.compiler_message||'';
+ if(/error:|undefined reference|ld returned/.test(ce)){
+  const lines=ce.split('\n').filter(l=>/error:|undefined reference/.test(l)).slice(0,4);
+  let h='<p>Your code does not compile:</p><ul>';
+  for(const l of lines){const m=l.match(/:(\d+):\d+: error: (.*)/),hint=(H.find(x=>x[0].test(l))||[])[1];
+   h+='<li>'+(m?'<b>Line '+m[1]+':</b> ':'')+'<code>'+esc(m?m[2]:l)+'</code>'+(hint?'<br>→ '+esc(hint):'')+'</li>'}
+  return show('bad','✗ Compile error',h+'</ul>')}
+ const warns=ce.split('\n').filter(l=>/warning:/.test(l)).slice(0,3);
+ const out=j.program_output||'',crashed=j.signal||(j.status&&j.status!=='0');
+ let notes='';if(warns.length){notes+='<p><b>Warnings:</b></p><ul>'+warns.map(l=>{const m=l.match(/:(\d+):\d+: warning: (.*)/),hint=(H.find(x=>x[0].test(l))||[])[1];return '<li>'+(m?'Line '+m[1]+': ':'')+esc(m?m[2]:l)+(hint?' → '+esc(hint):'')+'</li>'}).join('')+'</ul>'}
+ const shown='<p>Your output:</p><pre>'+esc(out||'(nothing printed)')+'</pre><p>Expected:</p><pre>'+esc(t.exp)+'</pre>';
+ if(crashed&&!out)return show('bad','✗ Program crashed','<p>It compiled but crashed while running (often a bad pointer or array index).</p>'+notes);
+ const okOut=t.re?t.re.test(norm(out)):norm(out)===norm(t.exp);
+ const miss=t.must.filter(m=>!m[0].test(code)).map(m=>m[1]);
+ if(okOut&&!miss.length){P[cur]=(P[cur]||0)+1;save();stat();return show('ok','✓ Correct!','<p>Compiled, ran, and the output matches. Your own way of writing it is fine.</p>'+notes)}
+ if(okOut)return show('warn','~ Output is right, but the technique is missing','<p>The program works, but the task asks for a specific approach:</p><ul>'+miss.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>'+notes);
+ show('bad','✗ Wrong output',shown+(miss.length?'<p>Also:</p><ul>'+miss.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'')+notes)}
+$('chk').onclick=check;$('nxt').onclick=next;
+$('sol').onclick=()=>show('','Reference solution','<pre>'+esc(T[cur].sol)+'</pre>');
+$('ed').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ins('    ')}});
+function ins(s){const a=$('ed'),p=a.selectionStart;a.setRangeText(s,p,a.selectionEnd,'end');a.focus()}
+'{ } ( ) [ ] ; < > & * # " : , = ! % + - /'.split(' ').concat(['⇥']).forEach(c=>{const b=document.createElement('button');b.className='g';b.textContent=c;b.onclick=()=>ins(c==='⇥'?'    ':c);$('sym').appendChild(b)});
+next();
+</script></body></html>
